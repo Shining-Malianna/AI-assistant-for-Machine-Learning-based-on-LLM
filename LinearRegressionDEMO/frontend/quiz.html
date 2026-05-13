@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>答题 - 线性回归学情诊断</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+      padding: 30px 20px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h1 { font-size: 22px; color: #fff; }
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      height: 6px;
+      margin: 12px 0;
+    }
+    .progress-bar {
+      height: 6px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transition: width 0.3s;
+    }
+    .progress-text { font-size: 13px; color: #aaa; }
+
+    .question-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .q-meta { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .q-num {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; flex-shrink: 0;
+    }
+    .q-type-badge {
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: rgba(99,179,237,0.15);
+      border: 1px solid rgba(99,179,237,0.3);
+      color: #63b3ed;
+    }
+    .q-difficulty { font-size: 11px; color: #888; }
+    .q-text { font-size: 16px; line-height: 1.7; color: #fff; margin-bottom: 18px; }
+
+    /* 单选 */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-label {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option-label:hover { background: rgba(102,126,234,0.15); border-color: #667eea; }
+    .option-label input[type=radio] { accent-color: #667eea; width: 16px; height: 16px; }
+    .option-label.selected { background: rgba(102,126,234,0.2); border-color: #667eea; }
+
+    /* 判断 */
+    .judge-options { display: flex; gap: 12px; }
+    .judge-btn {
+      flex: 1; padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: #e0e0e0;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .judge-btn:hover, .judge-btn.selected {
+      background: rgba(102,126,234,0.2);
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    /* 填空/简答/代码 */
+    .text-input {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .text-input:focus { border-color: #667eea; }
+
+    .submit-wrap { text-align: center; margin-top: 10px; }
+    .btn-submit {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      padding: 16px 60px;
+      border-radius: 50px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(102,126,234,0.4);
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(102,126,234,0.6); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #aaa;
+      font-size: 15px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 24px; height: 24px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg { color: #fc8181; text-align: center; margin-top: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📐 线性回归知识测试</h1>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <p class="progress-text" id="progressText">加载题目中...</p>
+    </div>
+
+    <div id="quizForm"></div>
+
+    <div class="loading" id="loading">
+      <span class="spinner"></span>AI 正在分析你的答案，请稍候...
+    </div>
+    <p class="error-msg" id="errorMsg"></p>
+
+    <div class="submit-wrap">
+      <button class="btn-submit" id="submitBtn" onclick="submitAnswers()" disabled>提交答案</button>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8000';
+    let questions = [];
+
+    async function loadQuestions() {
+      try {
+        const res = await fetch(`${API}/questions`);
+        const data = await res.json();
+        questions = data.questions;
+        renderQuestions();
+      } catch (e) {
+        document.getElementById('errorMsg').textContent = '无法连接后端服务，请确认服务已启动（localhost:8000）';
+      }
+    }
+
+    function renderQuestions() {
+      const form = document.getElementById('quizForm');
+      const typeMap = { choice: '单选', judge: '判断', fill: '填空', short: '简答', code: '代码' };
+      const diffMap = { easy: '简单', medium: '中等', hard: '困难' };
+
+      form.innerHTML = questions.map((q, i) => {
+        const typeBadge = typeMap[q.type] || q.type;
+        const diff = diffMap[q.difficulty] || '';
+        let inputHtml = '';
+
+        if (q.type === 'choice') {
+          const opts = (q.options || []).map((opt, j) => {
+            const letter = String.fromCharCode(65 + j);
+            return `<label class="option-label" id="opt_${q.id}_${letter}">
+              <input type="radio" name="${q.id}" value="${letter}"
+                onchange="onRadioChange('${q.id}', '${letter}')"/>
+              <span>${letter}. ${opt}</span>
+            </label>`;
+          }).join('');
+          inputHtml = `<div class="options">${opts}</div>`;
+
+        } else if (q.type === 'judge') {
+          inputHtml = `<div class="judge-options">
+            <button class="judge-btn" id="judge_${q.id}_true"
+              onclick="selectJudge('${q.id}', 'true')">✅ 正确</button>
+            <button class="judge-btn" id="judge_${q.id}_false"
+              onclick="selectJudge('${q.id}', 'false')">❌ 错误</button>
+          </div>
+          <input type="hidden" id="judge_val_${q.id}" value="" />`;
+
+        } else {
+          const tag = q.type === 'code' ? 'textarea rows="3"' : 'input type="text"';
+          const closeTag = q.type === 'code' ? '</textarea>' : '';
+          inputHtml = `<${tag} class="text-input" id="input_${q.id}"
+            placeholder="${q.type === 'code' ? '请输入修复后的代码...' : '请输入你的答案...'}"
+            oninput="checkAllAnswered()">${closeTag}`;
+        }
+
+        return `<div class="question-card">
+          <div class="q-meta">
+            <div class="q-num">${i + 1}</div>
+            <span class="q-type-badge">${typeBadge}</span>
+            ${diff ? `<span class="q-difficulty">${diff}</span>` : ''}
+          </div>
+          <p class="q-text">${q.question}</p>
+          ${inputHtml}
+        </div>`;
+      }).join('');
+
+      document.getElementById('progressText').textContent = `共 ${questions.length} 道题`;
+      document.getElementById('progressBar').style.width = '0%';
+      checkAllAnswered();
+    }
+
+    function onRadioChange(qid, letter) {
+      // 高亮选中项
+      const q = questions.find(q => q.id === qid);
+      if (!q) return;
+      (q.options || []).forEach((_, j) => {
+        const l = String.fromCharCode(65 + j);
+        const el = document.getElementById(`opt_${qid}_${l}`);
+        if (el) el.classList.toggle('selected', l === letter);
+      });
+      checkAllAnswered();
+    }
+
+    function selectJudge(qid, val) {
+      document.getElementById(`judge_val_${qid}`).value = val;
+      ['true', 'false'].forEach(v => {
+        const btn = document.getElementById(`judge_${qid}_${v}`);
+        if (btn) btn.classList.toggle('selected', v === val);
+      });
+      checkAllAnswered();
+    }
+
+    function getAnswer(q) {
+      if (q.type === 'choice') {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        return checked ? checked.value : '';
+      } else if (q.type === 'judge') {
+        return document.getElementById(`judge_val_${q.id}`)?.value || '';
+      } else {
+        return document.getElementById(`input_${q.id}`)?.value?.trim() || '';
+      }
+    }
+
+    function checkAllAnswered() {
+      const answered = questions.filter(q => getAnswer(q) !== '').length;
+      const pct = questions.length ? Math.round(answered / questions.length * 100) : 0;
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressText').textContent =
+        `已完成 ${answered} / ${questions.length} 题`;
+      document.getElementById('submitBtn').disabled = answered < questions.length;
+    }
+
+    async function submitAnswers() {
+      const answers = questions.map(q => ({
+        question_id: q.id,
+        student_answer: getAnswer(q)
+      }));
+
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('errorMsg').textContent = '';
+
+      try {
+        const res = await fetch(`${API}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers })
+        });
+        if (!res.ok) throw new Error(`服务器错误 ${res.status}`);
+        const data = await res.json();
+        sessionStorage.setItem('submitResult', JSON.stringify(data));
+        location.href = 'result.html';
+      } catch (e) {
+        document.getElementById('errorMsg').textContent = '提交失败：' + e.message;
+        document.getElementById('submitBtn').disabled = false;
+      } finally {
+        document.getElementById('loading').style.display = 'none';
+      }
+    }
+
+    loadQuestions();
+  </script>
+</body>
+</html>

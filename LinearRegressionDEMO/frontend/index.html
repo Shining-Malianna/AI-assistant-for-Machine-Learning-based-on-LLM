@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>线性回归学情诊断系统</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e0e0e0;
+    }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 60px 50px;
+      text-align: center;
+      max-width: 480px;
+      width: 90%;
+      backdrop-filter: blur(10px);
+    }
+    .icon { font-size: 64px; margin-bottom: 20px; }
+    h1 { font-size: 26px; font-weight: 700; margin-bottom: 10px; color: #fff; }
+    .subtitle { font-size: 14px; color: #aaa; margin-bottom: 40px; line-height: 1.8; }
+    .tag-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; }
+    .tag {
+      background: rgba(99,179,237,0.15);
+      border: 1px solid rgba(99,179,237,0.3);
+      color: #63b3ed;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .btn-start {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      padding: 16px 48px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(102,126,234,0.4);
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(102,126,234,0.6);
+    }
+    .info { margin-top: 30px; font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">📐</div>
+    <h1>线性回归学情诊断</h1>
+    <p class="subtitle">
+      基于知识图谱 + DeepSeek AI<br/>
+      智能分析你的学习薄弱点，生成个性化学习报告
+    </p>
+    <div class="tag-row">
+      <span class="tag">10 道题目</span>
+      <span class="tag">AI 错因解析</span>
+      <span class="tag">学情报告</span>
+      <span class="tag">拓展推荐</span>
+    </div>
+    <button class="btn-start" onclick="location.href='quiz.html'">开始测试</button>
+    <p class="info">预计用时 5-10 分钟</p>
+  </div>
+</body>
+</html>

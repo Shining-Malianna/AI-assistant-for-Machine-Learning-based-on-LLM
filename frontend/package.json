@@ -1,0 +1,25 @@
+{
+  "name": "ml-course-frontend",
+  "version": "1.0.0",
+  "description": "机器学习课程管理系统前端",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "echarts": "^5.5.0",
+    "katex": "^0.16.44",
+    "marked": "^17.0.5",
+    "pinia": "^2.1.7",
+    "vue": "^3.4.27",
+    "vue-echarts": "^7.0.3",
+    "vue-router": "^4.3.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "vite": "^5.2.11"
+  }
+}

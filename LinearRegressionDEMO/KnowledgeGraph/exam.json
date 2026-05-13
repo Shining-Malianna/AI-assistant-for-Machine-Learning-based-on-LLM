@@ -1,0 +1,124 @@
+{
+  "linear_regression": {
+    "basic_concepts": {
+      "线性关系": {
+        "questions": [
+          {
+            "id": "q1",
+            "type": "choice",
+            "question": "线性回归的目标是最小化什么？",
+            "options": ["分类误差", "平方误差", "对数损失", "绝对误差"],
+            "answer": "B",
+            "difficulty": "easy"
+          }
+        ]
+      },
+      "假设条件": {
+        "questions": [
+          {
+            "id": "q2",
+            "type": "judge",
+            "question": "线性回归要求特征之间完全独立",
+            "answer": "false",
+            "difficulty": "medium"
+          }
+        ]
+      },
+      "过拟合_欠拟合": {
+        "questions": [
+          {
+            "id": "q3",
+            "type": "short",
+            "question": "什么是过拟合？",
+            "answer": "模型对训练数据拟合过好但泛化能力差",
+            "difficulty": "medium"
+          }
+        ]
+      }
+    },
+
+    "math_principles": {
+      "最小二乘法": {
+        "questions": [
+          {
+            "id": "q4",
+            "type": "fill",
+            "question": "最小二乘法优化目标是最小化______",
+            "answer": "残差平方和",
+            "difficulty": "easy"
+          }
+        ]
+      },
+      "正规方程": {
+        "questions": [
+          {
+            "id": "q5",
+            "type": "fill",
+            "question": "线性回归解析解 θ = ______",
+            "answer": "(X^T X)^(-1) X^T y",
+            "difficulty": "hard"
+          }
+        ]
+      },
+      "梯度下降": {
+        "questions": [
+          {
+            "id": "q6",
+            "type": "choice",
+            "question": "梯度下降的作用是？",
+            "options": ["求解析解", "优化损失函数", "数据归一化", "计算R²"],
+            "answer": "B",
+            "difficulty": "medium"
+          }
+        ]
+      }
+    },
+
+    "model_evaluation": {
+      "MSE": {
+        "questions": [
+          {
+            "id": "q7",
+            "type": "choice",
+            "question": "MSE越小说明什么？",
+            "options": ["模型越差", "误差越小", "过拟合", "欠拟合"],
+            "answer": "B"
+          }
+        ]
+      },
+      "R2": {
+        "questions": [
+          {
+            "id": "q8",
+            "type": "judge",
+            "question": "R²越高模型一定越好",
+            "answer": "false"
+          }
+        ]
+      }
+    },
+
+    "engineering": {
+      "sklearn使用": {
+        "questions": [
+          {
+            "id": "q9",
+            "type": "code",
+            "question": "修复代码：model.fit(X)",
+            "answer": "model.fit(X, y)"
+          }
+        ]
+      },
+      "特征工程": {
+        "questions": [
+          {
+            "id": "q10",
+            "type": "short",
+            "question": "为什么需要特征归一化？",
+            "answer": "避免不同量纲影响模型训练"
+          }
+        ]
+      }
+    }
+  }
+}

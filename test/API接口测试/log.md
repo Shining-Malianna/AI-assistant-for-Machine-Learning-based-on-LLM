@@ -1,0 +1,16 @@
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/health HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/auth/register HTTP/1.1" 201 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/auth/register HTTP/1.1" 201 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/auth/login HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/auth/login HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/student/chapters HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/teacher/questions HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/student/submit HTTP/1.1" 400 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/student/analysis HTTP/1.1" 400 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/student/chapters HTTP/1.1" 401 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/teacher/questions HTTP/1.1" 401 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/teacher/questions HTTP/1.1" 403 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "GET /api/student/chapters HTTP/1.1" 403 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:33] "POST /api/student/submit HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:34] "GET /api/student/history HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:48:34] "POST /api/student/submit HTTP/1.1" 200 -

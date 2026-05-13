@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学情报告 - 线性回归学情诊断</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+      padding: 30px 20px 60px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+
+    /* ── 页头 ── */
+    .page-header { text-align: center; margin-bottom: 32px; }
+    .page-header h1 { font-size: 24px; color: #fff; margin-bottom: 6px; }
+    .page-header p { font-size: 13px; color: #888; }
+
+    /* ── 卡片基础 ── */
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 600; color: #fff;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── 总分区 ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .score-ring {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(#667eea var(--pct, 0%), rgba(255,255,255,0.08) 0);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .score-ring::before {
+      content: '';
+      position: absolute;
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      background: #16213e;
+    }
+    .score-inner { position: relative; z-index: 1; text-align: center; }
+    .score-big { font-size: 30px; font-weight: 700; color: #fff; }
+    .score-unit { font-size: 12px; color: #aaa; }
+
+    .summary-text .level-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .level-high { background: rgba(104,211,145,0.15); border: 1px solid rgba(104,211,145,0.3); color: #68d391; }
+    .level-mid  { background: rgba(237,137,54,0.15);  border: 1px solid rgba(237,137,54,0.3);  color: #ed8936; }
+    .level-low  { background: rgba(252,129,129,0.15); border: 1px solid rgba(252,129,129,0.3); color: #fc8181; }
+    .summary-desc { font-size: 14px; color: #ccc; line-height: 1.7; }
+
+    /* ── 能力雷达（纯CSS模拟） ── */
+    .ability-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .ability-item { text-align: center; }
+    .ability-label { font-size: 12px; color: #aaa; margin-bottom: 8px; }
+    .ability-bar-wrap {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .ability-bar { height: 100%; border-radius: 6px; transition: width 0.8s ease; }
+    .bar-good  { background: linear-gradient(90deg, #68d391, #38a169); }
+    .bar-mid   { background: linear-gradient(90deg, #f6e05e, #d69e2e); }
+    .bar-weak  { background: linear-gradient(90deg, #fc8181, #e53e3e); }
+    .ability-val { font-size: 12px; color: #ccc; }
+
+    /* ── 薄弱点 ── */
+    .weak-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+    .weak-tag {
+      background: rgba(252,129,129,0.12);
+      border: 1px solid rgba(252,129,129,0.25);
+      color: #fc8181;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    .no-weak {
+      color: #68d391; font-size: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── 错误分布 ── */
+    .error-dist { display: flex; flex-direction: column; gap: 10px; }
+    .error-row { display: flex; align-items: center; gap: 12px; }
+    .error-name { font-size: 13px; color: #ccc; width: 100px; flex-shrink: 0; }
+    .error-bar-wrap {
+      flex: 1; height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px; overflow: hidden;
+    }
+    .error-bar {
+      height: 100%; border-radius: 8px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transition: width 0.8s ease;
+    }
+    .error-count { font-size: 12px; color: #888; width: 24px; text-align: right; }
+
+    /* ── 错题解析卡片 ── */
+    .wrong-card {
+      background: rgba(252,129,129,0.04);
+      border: 1px solid rgba(252,129,129,0.15);
+      border-left: 3px solid #fc8181;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .wrong-card-header { font-size: 15px; color: #fff; margin-bottom: 10px; line-height: 1.6; }
+    .wrong-card-header .q-icon { color: #fc8181; margin-right: 6px; }
+    .answer-line {
+      display: flex; gap: 20px; font-size: 13px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .answer-line .lbl { color: #888; }
+    .answer-line .wrong-val { color: #fc8181; font-weight: 500; }
+    .answer-line .right-val { color: #68d391; font-weight: 500; }
+
+    .ai-analysis {
+      background: rgba(102,126,234,0.08);
+      border: 1px solid rgba(102,126,234,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .ai-analysis .ai-title {
+      font-size: 12px; color: #667eea; font-weight: 600;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .ai-line { font-size: 13px; color: #ccc; margin-bottom: 6px; line-height: 1.6; }
+    .ai-line strong { color: #e0e0e0; }
+    .error-badge {
+      display: inline-block;
+      background: rgba(237,137,54,0.15);
+      border: 1px solid rgba(237,137,54,0.3);
+      color: #ed8936;
+      padding: 2px 10px; border-radius: 10px;
+      font-size: 11px; margin-left: 6px;
+    }
+
+    /* ── 拓展推荐 ── */
+    .ext-card {
+      background: rgba(104,211,145,0.04);
+      border: 1px solid rgba(104,211,145,0.15);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .ext-kp { font-size: 15px; color: #68d391; font-weight: 600; margin-bottom: 10px; }
+    .ext-row { font-size: 13px; color: #ccc; margin-bottom: 6px; line-height: 1.6; }
+    .ext-row strong { color: #e0e0e0; }
+    .ext-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .ext-tag {
+      background: rgba(104,211,145,0.1);
+      border: 1px solid rgba(104,211,145,0.2);
+      color: #68d391;
+      padding: 3px 12px; border-radius: 12px; font-size: 12px;
+    }
+    .overall-path {
+      background: rgba(102,126,234,0.08);
+      border: 1px solid rgba(102,126,234,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px; color: #ccc; line-height: 1.7;
+      margin-top: 4px;
+    }
+
+    /* ── 建议列表 ── */
+    .suggestion-list { list-style: none; }
+    .suggestion-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px; color: #ccc; line-height: 1.6;
+      display: flex; gap: 10px;
+    }
+    .suggestion-list li:last-child { border-bottom: none; }
+    .suggestion-list li::before { content: '→'; color: #667eea; flex-shrink: 0; }
+
+    /* ── 底部按钮 ── */
+    .btn-row { display: flex; gap: 14px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 32px; border-radius: 50px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: transform 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(102,126,234,0.4);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: #ccc;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .loading-tip { text-align: center; color: #aaa; padding: 60px 0; font-size: 15px; }
+    .spinner {
+      display: inline-block;
+      width: 22px; height: 22px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 10px; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>📊 学情诊断报告</h1>
+      <p>基于知识图谱 + DeepSeek AI 生成</p>
+    </div>
+
+    <div id="reportContent">
+      <div class="loading-tip"><span class="spinner"></span>正在生成学情报告...</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="location.href='result.html'">← 返回结果</button>
+      <button class="btn btn-primary" onclick="location.href='index.html'">重新测试</button>
+    </div>
+  </div>
+
+  <script>
+    const report = JSON.parse(sessionStorage.getItem('reportData') || 'null');
+    const submitResult = JSON.parse(sessionStorage.getItem('submitResult') || 'null');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (report) {
+        renderReport(report);
+      } else if (submitResult) {
+        // 尝试重新获取报告
+        fetch('http://localhost:8000/report')
+          .then(r => r.json())
+          .then(data => renderReport(data))
+          .catch(() => renderFallback(submitResult));
+      } else {
+        document.getElementById('reportContent').innerHTML =
+          '<div class="loading-tip">未找到报告数据，请先完成测试</div>';
+      }
+    });
+
+    function renderReport(data) {
+      const analysis = data.analysis || {};
+      const extensions = data.extensions || {};
+      const details = data.details || (submitResult ? submitResult.details : []);
+      const score = data.score || analysis.score || 0;
+
+      const wrongDetails = details.filter(d => !d.correct);
+
+      document.getElementById('reportContent').innerHTML = `
+        ${renderSummary(score, analysis)}
+        ${renderAbility(analysis)}
+        ${renderWeakPoints(analysis)}
+        ${renderErrorDist(analysis)}
+        ${wrongDetails.length ? renderWrongCards(wrongDetails) : ''}
+        ${renderExtensions(extensions)}
+        ${renderSuggestions(analysis)}
+      `;
+
+      // 动画触发
+      setTimeout(() => {
+        document.querySelectorAll('.ability-bar, .error-bar').forEach(el => {
+          el.style.width = el.dataset.width || '0%';
+        });
+      }, 100);
+    }
+
+    function renderSummary(score, analysis) {
+      const pct = score + '%';
+      const level = analysis.level || (score >= 80 ? 'high' : score >= 60 ? 'mid' : 'low');
+      const levelMap = { high: ['优秀', 'level-high'], mid: ['良好', 'level-mid'], low: ['待提升', 'level-low'] };
+      const [levelText, levelCls] = levelMap[level] || ['待评估', 'level-mid'];
+      const summary = analysis.summary || '完成本次测试';
+
+      return `<div class="card">
+        <div class="summary-grid">
+          <div class="score-ring" style="--pct:${pct}">
+            <div class="score-inner">
+              <div class="score-big">${score}</div>
+              <div class="score-unit">分</div>
+            </div>
+          </div>
+          <div class="summary-text">
+            <span class="level-badge ${levelCls}">${levelText}</span>
+            <p class="summary-desc">${summary}</p>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderAbility(analysis) {
+      const ability = analysis.ability_assessment || {};
+      const valMap = { '优秀': ['90%', 'bar-good'], '良好': ['65%', 'bar-mid'], '薄弱': ['30%', 'bar-weak'], '待评估': ['50%', 'bar-mid'] };
+      const dims = ['概念理解', '数学能力', '工程能力'];
+
+      const items = dims.map(dim => {
+        const val = ability[dim] || '待评估';
+        const [w, cls] = valMap[val] || ['50%', 'bar-mid'];
+        return `<div class="ability-item">
+          <div class="ability-label">${dim}</div>
+          <div class="ability-bar-wrap">
+            <div class="ability-bar ${cls}" data-width="${w}" style="width:0%"></div>
+          </div>
+          <div class="ability-val">${val}</div>
+        </div>`;
+      }).join('');
+
+      return `<div class="card">
+        <div class="card-title">📈 能力维度评估</div>
+        <div class="ability-grid">${items}</div>
+      </div>`;
+    }
+
+    function renderWeakPoints(analysis) {
+      const wps = analysis.weak_points || [];
+      const inner = wps.length
+        ? `<div class="weak-tags">${wps.map(w => `<span class="weak-tag">⚠️ ${w}</span>`).join('')}</div>`
+        : `<div class="no-weak">✅ 暂无明显薄弱点，继续保持！</div>`;
+      return `<div class="card">
+        <div class="card-title">📉 薄弱知识点</div>
+        ${inner}
+      </div>`;
+    }
+
+    function renderErrorDist(analysis) {
+      const dist = analysis.error_distribution || {};
+      const entries = Object.entries(dist);
+      if (!entries.length) return '';
+      const max = Math.max(...entries.map(([,v]) => v), 1);
+      const typeNameMap = {
+        concept_error: '概念错误', formula_error: '公式错误',
+        logic_error: '逻辑错误', coding_error: '代码错误',
+        careless_error: '粗心错误', unknown: '其他'
+      };
+      const rows = entries.map(([k, v]) => {
+        const w = Math.round(v / max * 100) + '%';
+        return `<div class="error-row">
+          <span class="error-name">${typeNameMap[k] || k}</span>
+          <div class="error-bar-wrap">
+            <div class="error-bar" data-width="${w}" style="width:0%"></div>
+          </div>
+          <span class="error-count">${v}</span>
+        </div>`;
+      }).join('');
+      return `<div class="card">
+        <div class="card-title">📊 错误类型分布</div>
+        <div class="error-dist">${rows}</div>
+      </div>`;
+    }
+
+    function renderWrongCards(wrongDetails) {
+      const cards = wrongDetails.map((d, i) => {
+        const ex = d.explanation || {};
+        const errorType = ex.error_type || '';
+        const typeNameMap = {
+          concept_error: '概念错误', formula_error: '公式错误',
+          logic_error: '逻辑错误', coding_error: '代码错误',
+          careless_error: '粗心错误'
+        };
+        const typeName = typeNameMap[errorType] || errorType;
+
+        let optHtml = '';
+        if (d.options && d.options.length) {
+          optHtml = `<div style="font-size:12px;color:#888;margin:4px 0 8px">
+            ${d.options.map((o,j)=>`${String.fromCharCode(65+j)}.${o}`).join('　')}
+          </div>`;
+        }
+
+        const aiHtml = (ex.error_reason || ex.plain_explanation || ex.suggestion || ex.text)
+          ? `<div class="ai-analysis">
+              <div class="ai-title">🤖 AI 解析${typeName ? `<span class="error-badge">📌 ${typeName}</span>` : ''}</div>
+              ${ex.error_reason ? `<div class="ai-line"><strong>错误原因：</strong>${ex.error_reason}</div>` : ''}
+              ${ex.plain_explanation ? `<div class="ai-line"><strong>通俗解释：</strong>${ex.plain_explanation}</div>` : ''}
+              ${ex.suggestion ? `<div class="ai-line"><strong>📚 改进建议：</strong>${ex.suggestion}</div>` : ''}
+              ${ex.text ? `<div class="ai-line">${ex.text}</div>` : ''}
+            </div>` : '';
+
+        return `<div class="wrong-card">
+          <div class="wrong-card-header">
+            <span class="q-icon">❌</span>题目：${d.question}
+          </div>
+          ${optHtml}
+          <div class="answer-line">
+            <span><span class="lbl">你的答案：</span><span class="wrong-val">${d.student_answer || '未作答'}</span></span>
+            <span><span class="lbl">正确答案：</span><span class="right-val">${d.correct_answer}</span></span>
+          </div>
+          ${aiHtml}
+        </div>`;
+      }).join('');
+
+      return `<div class="card">
+        <div class="card-title">❌ 错题解析</div>
+        ${cards}
+      </div>`;
+    }
+
+    function renderExtensions(extensions) {
+      const recs = extensions.recommendations || [];
+      const overallPath = extensions.overall_path || '';
+
+      if (!recs.length && !overallPath) return '';
+
+      const recCards = recs.map(r => {
+        const extTo = (r.extend_to || []).map(t => `<span class="ext-tag">${t}</span>`).join('');
+        const path = (r.learning_path || []).join(' → ');
+        const resources = (r.resources || []).join('、');
+        return `<div class="ext-card">
+          <div class="ext-kp">📚 ${r.knowledge_point || '推荐学习'}</div>
+          ${r.reason ? `<div class="ext-row"><strong>推荐理由：</strong>${r.reason}</div>` : ''}
+          ${path ? `<div class="ext-row"><strong>学习路径：</strong>${path}</div>` : ''}
+          ${resources ? `<div class="ext-row"><strong>推荐资源：</strong>${resources}</div>` : ''}
+          ${extTo ? `<div class="ext-row"><strong>延伸主题：</strong></div><div class="ext-tags">${extTo}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      const pathHtml = overallPath
+        ? `<div class="overall-path">🗺️ <strong>整体学习路径：</strong>${overallPath}</div>` : '';
+
+      return `<div class="card">
+        <div class="card-title">📚 拓展学习推荐</div>
+        ${recCards}
+        ${pathHtml}
+      </div>`;
+    }
+
+    function renderSuggestions(analysis) {
+      const suggestions = analysis.suggestions || [];
+      if (!suggestions.length) return '';
+      const items = suggestions.map(s => `<li>${s}</li>`).join('');
+      return `<div class="card">
+        <div class="card-title">💡 学习建议</div>
+        <ul class="suggestion-list">${items}</ul>
+      </div>`;
+    }
+
+    function renderFallback(submitResult) {
+      const score = submitResult.score || 0;
+      const fakeReport = {
+        score,
+        analysis: {
+          score,
+          level: score >= 80 ? 'high' : score >= 60 ? 'mid' : 'low',
+          summary: score >= 80 ? '掌握较好，可提升工程实践' : score >= 60 ? '基础尚可，需要加强关键概念' : '基础薄弱，建议系统复习',
+          weak_points: [],
+          error_distribution: {},
+          ability_assessment: {},
+          suggestions: ['建议复习错题', '结合教材系统学习']
+        },
+        extensions: {},
+        details: submitResult.details || []
+      };
+      renderReport(fakeReport);
+    }
+  </script>
+</body>
+</html>

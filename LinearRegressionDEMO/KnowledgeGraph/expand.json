@@ -1,0 +1,32 @@
+{
+  "learning_extension": {
+    "topics": {
+      "最小二乘法": {
+        "extend_to": ["梯度下降", "凸优化"],
+        "resources": [
+          "统计学习方法",
+          "CS229 Lecture Notes"
+        ]
+      },
+
+      "R2": {
+        "extend_to": ["调整R²", "模型选择"],
+        "misconceptions": ["不能单独评估模型"]
+      },
+
+      "多重共线性": {
+        "extend_to": ["岭回归", "Lasso"],
+        "applications": ["金融建模", "特征选择"]
+      },
+
+      "线性回归": {
+        "extend_to": ["逻辑回归", "深度学习"],
+        "learning_path": [
+          "线性回归",
+          "逻辑回归",
+          "神经网络"
+        ]
+      }
+    }
+  }
+}

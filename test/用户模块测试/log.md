@@ -1,0 +1,11 @@
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "POST /api/auth/register HTTP/1.1" 201 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "POST /api/auth/login HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "POST /api/auth/register HTTP/1.1" 201 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "POST /api/auth/login HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "GET /api/teacher/questions HTTP/1.1" 403 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "GET /api/student/chapters HTTP/1.1" 403 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "GET /api/student/chapters HTTP/1.1" 401 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "GET /api/teacher/questions HTTP/1.1" 401 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "POST /api/auth/login HTTP/1.1" 401 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "GET /api/teacher/questions?keyword='+OR+1%3D1+-- HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [11/Apr/2026 14:39:36] "GET /api/student/chapters HTTP/1.1" 401 -
